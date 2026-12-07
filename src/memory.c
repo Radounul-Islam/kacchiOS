@@ -1,8 +1,5 @@
-/* memory.c - Simple free-list memory manager for kacchiOS */
-
 #include "memory.h"
 
-/* Set by link.ld to the first address after the kernel image and BSS. */
 extern char __kernel_end;
 
 memblk memlist = { NULL, 0 };
@@ -31,7 +28,6 @@ int memory_init(void)
         return SYSERR;
     }
 
-    /* Keep the heap start page-aligned and beyond all kernel sections. */
     start = (uint32_t)&__kernel_end;
     start = (start + 0xFFFU) & ~0xFFFU;
     end = KACCHI_MEMORY_END & ~(MEM_ALIGNMENT - 1U);
@@ -72,7 +68,7 @@ char *getmem(uint32_t nbytes)
     prev = &memlist;
     curr = memlist.mnext;
 
-    /* First-fit search: use the first free block large enough. */
+    //First-fit
     while (curr != NULL) {
         if (curr->mlength >= size) {
             if (curr->mlength == size) {
@@ -122,7 +118,7 @@ int freemem(char *blkaddr, uint32_t nbytes)
     prev = &memlist;
     next = memlist.mnext;
 
-    /* Find the insertion point; the free list stays address-sorted. */
+    // Find the insertion point
     while (next != NULL && (uint32_t)next < addr) {
         prev = next;
         next = next->mnext;
@@ -134,7 +130,7 @@ int freemem(char *blkaddr, uint32_t nbytes)
         prev_end = (uint32_t)prev + prev->mlength;
     }
 
-    /* Reject overlap with either neighboring free block (double-free too). */
+    // Reject overlap with either neighboring free block (double-free too)
     if ((prev != &memlist && addr < prev_end) ||
         (next != NULL && addr + size > (uint32_t)next)) {
         return SYSERR;
@@ -142,7 +138,7 @@ int freemem(char *blkaddr, uint32_t nbytes)
 
     memlist.mlength += size;
 
-    /* Merge with the previous block when the ranges are adjacent. */
+    // Merge with the previous block when the ranges are adjacent
     if (prev != &memlist && prev_end == addr) {
         prev->mlength += size;
         block = prev;
@@ -152,7 +148,6 @@ int freemem(char *blkaddr, uint32_t nbytes)
         prev->mnext = block;
     }
 
-    /* Then merge the resulting block with the next block if adjacent. */
     if (next != NULL &&
         (uint32_t)block + block->mlength == (uint32_t)next) {
         block->mlength += next->mlength;

@@ -1,4 +1,3 @@
-/* memory.h - Memory manager interface */
 #ifndef MEMORY_H
 #define MEMORY_H
 
@@ -9,22 +8,22 @@ typedef struct memblk {
     uint32_t mlength;
 } memblk;
 
-/* Free-list sentinel. Mainly exposed for kernel-level inspection/debugging. */
+// Free-list sentinel
 extern memblk memlist;
 
-/* Initialize the free-memory region after the loaded kernel. */
+// Initialize the free-memory
 int memory_init(void);
 
-/* Allocate heap memory; returns NULL if allocation fails. */
+// Allocate heap memory
 char *getmem(uint32_t nbytes);
 
-/* Return a previously allocated block. The caller must provide its size. */
+// Return a previously allocated block.
 int freemem(char *blkaddr, uint32_t nbytes);
 
-/* Allocate stack space and return the initial top-of-stack address. */
+// Allocate stack space 
 char *getstk(uint32_t nbytes);
 
-/* Memory statistics. */
+// Memory statistics 
 uint32_t get_free_memory(void);
 uint32_t get_heap_size(void);
 
