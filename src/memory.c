@@ -14,7 +14,7 @@ static int align_size(uint32_t nbytes, uint32_t *aligned)
         return SYSERR;
     }
 
-    *aligned = (nbytes + MEM_ALIGNMENT - 1U) & ~(MEM_ALIGNMENT - 1U);
+    *aligned = (nbytes + MEM_ALIGNMENT - 1U) & ~(MEM_ALIGNMENT - 1U); //rounding up to multiple of 8 bytes
     return OK;
 }
 
@@ -29,8 +29,8 @@ int memory_init(void)
     }
 
     start = (uint32_t)&__kernel_end;
-    start = (start + 0xFFFU) & ~0xFFFU;
-    end = KACCHI_MEMORY_END & ~(MEM_ALIGNMENT - 1U);
+    start = (start + 0xFFFU) & ~0xFFFU; //rounding to multiples of 4KB
+    end = KACCHI_MEMORY_END & ~(MEM_ALIGNMENT - 1U); //rounding down to multiples of 8 bytes
 
     if (start >= end || end - start < sizeof(memblk)) {
         return SYSERR;
@@ -130,7 +130,7 @@ int freemem(char *blkaddr, uint32_t nbytes)
         prev_end = (uint32_t)prev + prev->mlength;
     }
 
-    // Reject overlap with either neighboring free block (double-free too)
+    // Reject overlap with either neighboring free block
     if ((prev != &memlist && addr < prev_end) ||
         (next != NULL && addr + size > (uint32_t)next)) {
         return SYSERR;
@@ -180,7 +180,7 @@ char *getstk(uint32_t nbytes)
     fits = NULL;
     fitsprev = NULL;
 
-    /* Keep the last fitting block, i.e. allocate from the highest address. */
+    // Keep the last fitting block
     while (curr != NULL) {
         if (curr->mlength >= size) {
             fits = curr;
@@ -205,7 +205,7 @@ char *getstk(uint32_t nbytes)
     memlist.mlength -= size;
     stack_top = stack_start + size;
 
-    /* XINU-style initial stack pointer: leave one word below the block end. */
+    // XINU-style initial stack pointer: leave one word below the block end
     return (char *)(stack_top - sizeof(uint32_t));
 }
 
